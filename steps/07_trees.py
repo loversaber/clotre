@@ -4,7 +4,7 @@
 usage: python steps/07_trees.py config.yaml
 
 similarity between the CARTA fates, by three methods:
-  CARTA   share of the progenitors (tree at carta.k) holding one of the two fates that hold both (Jaccard)
+  CARTA   share of the progenitors (tree of step 3) holding one of the two fates that hold both (Jaccard)
   CoSpar  clonal fate coupling, all timepoints (step 5), divided by its maximum
   PAGA    exp(-d), d = shortest path in the PAGA population graph with edge length -log(connectivity), between the
           populations of the two fates (closest pair)

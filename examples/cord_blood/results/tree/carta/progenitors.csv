@@ -1,0 +1,3 @@
+node,potency,clones,n_fates,parent,fates_attached
+P0,Monocyte+Erythroid+Mast+DC,144,4,,Monocyte+DC
+P1,Erythroid+Mast,131,2,P0,Erythroid+Mast
