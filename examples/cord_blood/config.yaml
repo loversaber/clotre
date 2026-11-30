@@ -1,0 +1,105 @@
+# clotre example: CLADES cord blood LARRY data (Gao, Barile et al., Nat Commun 2025); inputs from prepare_input.py.
+# All paths relative to this folder. Set the paths in `tools` (or keep them in a private copy: a file with
+# `base: config.yaml` and only a `tools` section).
+
+run_name: cord_blood
+results_dir: work                         # all outputs; `python run.py export` copies the main ones to results/tree/
+
+inputs:
+  cells: inputs/cells.parquet             # one row per cell
+
+columns:
+  clone: clone                            # clone (barcode) of the cell; empty = no barcode
+  celltype: celltype
+  timepoint: timepoint
+  experiment: experiment
+  umap: [UMAP1, UMAP2]
+
+cell_filter: {}                           # keep cells where column == value, e.g. {GFP: GFP+}
+
+timepoints:                               # name in the cell table: day
+  Day3: 3
+  Day10: 10
+  Day17: 17
+
+# populations (cell types merged into each), the first one = the root
+populations:
+  HSC/MPP 1: [HSC/MPP 1]
+  HSC/MPP 2: [HSC/MPP 2]
+  MEMP: [MEMP]
+  Mast cell: [Mast cell]
+  Early Erythroid: [Early Erythroid]
+  Mid Erythroid: [Mid Erythroid]
+  Late Erythroid: [Late Erythroid]
+  NMP: [NMP]
+  Mono precur: [Mono precur]
+  Monocyte: [Monocyte]
+  DC precursor: [DC precursor]
+  DC: [DC]
+terminal: [Mast cell, Late Erythroid, Monocyte, DC]
+
+colors:
+  HSC/MPP 1: '#7f7f7f'
+  HSC/MPP 2: '#bdbdbd'
+  MEMP: '#ff815e'
+  Mast cell: '#d3bb1a'
+  Early Erythroid: '#f4a3b5'
+  Mid Erythroid: '#e1264d'
+  Late Erythroid: '#961933'
+  NMP: '#80cbc4'
+  Mono precur: '#7edef4'
+  Monocyte: '#0ea3f0'
+  DC precursor: '#73ab35'
+  DC: '#355314'
+
+tools:
+  python: /path/to/envs/clotre_main/bin/python          # envs/main.*
+  carta_python: /path/to/envs/clotre_carta/bin/python   # envs/carta.*
+  carta_dir: /path/to/CARTA                             # github.com/raphael-group/CARTA, commit cd5733c9
+  gurobi_license: /path/to/gurobi.lic
+  slurm_cpu_account: your-cpu-account
+  slurm_cpu_partition: your-cpu-partition
+
+# CARTA: clone x fate presence -> progenitor potencies -> tree
+carta:
+  fates:                                  # cell type -> fate; Undifferentiated = not a fate
+    HSC/MPP 1: Undifferentiated
+    HSC/MPP 2: Undifferentiated
+    MEMP: Undifferentiated
+    NMP: Undifferentiated
+    Mast cell: Mast
+    Early Erythroid: Erythroid
+    Mid Erythroid: Erythroid
+    Late Erythroid: Erythroid
+    Mono precur: Monocyte
+    Monocyte: Monocyte
+    DC precursor: DC
+    DC: DC
+  clones: all
+  min_cells_per_fate: 1
+  threshold: 1                            # larry.py -t (1 = CARTA default: keep every fate profile)
+  kmax: 4                                 # sweep k = 1..kmax progenitors
+  k: elbow                                # k used for the tree; 'elbow' = kneedle choice
+  check:                                  # step 9 (python run.py check): CARTA at k with other input filters
+    - {min_cells: 1, threshold: 5}
+    - {min_cells: 2, threshold: 1}
+  short: {Erythroid: Ery, Mast: Ma, Monocyte: Mo, DC: DC}
+
+# PAGA (expression only) and CoSpar (clonal fate coupling)
+support:
+  pca: inputs/pca.parquet                 # cells x components, same cells as inputs.cells
+  paga_neighbors: 15
+  paga_threshold: 0.1
+  cospar_python: /path/to/envs/clotre_cospar/bin/python   # envs/cospar.*
+  cospar_times: [all, Day3, Day10, Day17]
+  cospar_min_cells: 1
+
+# candidate edges (step 6)
+edges:
+  previous_graph: inputs/clades_graph.csv # optional: a graph to start from (here the CLADES v1.2.0 graph)
+  paga_candidate: 0.15
+  paga_support: 0.10
+  min_d3_clones: 20
+  clonal_support: 0.05
+  informative_clones: 50
+  informative_target_cells: 500
