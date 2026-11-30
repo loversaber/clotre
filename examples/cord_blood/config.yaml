@@ -37,6 +37,8 @@ populations:
   DC precursor: [DC precursor]
   DC: [DC]
 terminal: [Mast cell, Late Erythroid, Monocyte, DC]
+abbr: {HSC/MPP 1: HSC1, HSC/MPP 2: HSC2, MEMP: MEMP, Mast cell: Mast, Early Erythroid: EryE, Mid Erythroid: EryM,
+       Late Erythroid: EryL, NMP: NMP, Mono precur: MonoP, Monocyte: Mono, DC precursor: DCP, DC: DC}
 
 colors:
   HSC/MPP 1: '#7f7f7f'
