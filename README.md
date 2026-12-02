@@ -95,26 +95,26 @@ python ../../run.py export config.yaml
 
 You need two input files and a config. Start from `examples/cord_blood/config.yaml`.
 
-| input | content |
-|---|---|
-| `inputs.cells` (parquet) | one row per cell: clone (`columns.clone`; empty, `nan` or `None` = no barcode), cell type (`columns.celltype`), timepoint (`columns.timepoint`), and the UMAP (`columns.umap`, for the PAGA figure) |
-| `support.pca` (parquet) | a PCA (or Harmony) of the same cells in the same order, for PAGA and CoSpar |
+| input | content | example (cord blood) |
+|---|---|---|
+| `inputs.cells` (parquet) | one row per cell: clone (`columns.clone`; empty, `nan` or `None` = no barcode), cell type (`columns.celltype`), timepoint (`columns.timepoint`), and the UMAP (`columns.umap`, for the PAGA figure) | `inputs/cells.parquet`: 24,885 cells, 14,133 of them barcoded (3,246 clones); columns `clone`, `celltype`, `timepoint`, `UMAP1`, `UMAP2` |
+| `support.pca` (parquet) | a PCA (or Harmony) of the same cells in the same order, for PAGA and CoSpar | `inputs/pca.parquet`: the published `X_pca`, 50 components |
 
-Settings to choose:
+Settings to choose (the last column is what the cord blood example uses):
 
-| config | meaning |
-|---|---|
-| `cell_filter` | cells to keep (column: value) |
-| `timepoints` | timepoint names in the cell table and their days |
-| `populations` | populations (cell types merged into each); the first one is the root |
-| `terminal` | populations at the end of differentiation |
-| `carta.fates` | cell type -> fate (`Undifferentiated` = not a fate, e.g. progenitors) |
-| `carta.threshold` | fate profiles seen in fewer clones are left out of CARTA (1 = CARTA's default: none) |
-| `carta.kmax`, `carta.k` | sweep k = 1..kmax progenitors; k of the tree (`elbow` = kneedle choice) |
-| `support.cospar_times` | CoSpar on all timepoints pooled (`all`, used for the tree) and on single timepoints |
-| `edges.*` | candidate edges and evidence thresholds (see `steps/06_edges.py` and `steps/08_consensus.py`) |
-| `edges.previous_graph` | optional: a graph table whose edges are also candidates, e.g. from an earlier analysis |
-| `colors`, `abbr`, `hierarchy_order` | optional: population colours, short names and left-to-right order in the plots |
+| config | meaning | example (cord blood) |
+|---|---|---|
+| `cell_filter` | cells to keep (column: value) | `{}`: all cells |
+| `timepoints` | timepoint names in the cell table and their days | `Day3: 3`, `Day10: 10`, `Day17: 17` |
+| `populations` | populations (cell types merged into each); the first one is the root | the 12 published cell types, one population each; root `HSC/MPP 1` |
+| `terminal` | populations at the end of differentiation | Mast cell, Late Erythroid, Monocyte, DC |
+| `carta.fates` | cell type -> fate (`Undifferentiated` = not a fate, e.g. progenitors) | 4 fates: Erythroid (Early, Mid, Late Erythroid), Mast, Monocyte (Mono precur, Monocyte), DC (DC precursor, DC); HSC/MPP 1, HSC/MPP 2, MEMP and NMP `Undifferentiated` |
+| `carta.threshold` | fate profiles seen in fewer clones are left out of CARTA (1 = CARTA's default: none) | `1` |
+| `carta.kmax`, `carta.k` | sweep k = 1..kmax progenitors; k of the tree (`elbow` = kneedle choice) | `4`, `elbow` |
+| `support.cospar_times` | CoSpar on all timepoints pooled (`all`, used for the tree) and on single timepoints | `[all, Day3, Day10, Day17]` |
+| `edges.*` | candidate edges and evidence thresholds (see `steps/06_edges.py` and `steps/08_consensus.py`) | `paga_candidate: 0.15`, `paga_support: 0.10`, `min_d3_clones: 20`, `clonal_support: 0.05`, `informative_clones: 50`, `informative_target_cells: 500` |
+| `edges.previous_graph` | optional: a graph table whose edges are also candidates, e.g. from an earlier analysis | `inputs/clades_graph.csv`: the CLADES v1.2.0 cord blood graph |
+| `colors`, `abbr`, `hierarchy_order` | optional: population colours, short names and left-to-right order in the plots | `colors` and `abbr` set (e.g. `Late Erythroid: EryL`); `hierarchy_order` not set |
 
 ## Steps
 
