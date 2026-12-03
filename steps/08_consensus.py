@@ -7,6 +7,8 @@ usage: python steps/08_consensus.py config.yaml
    each method's fate similarity (step 7) is turned into ranks (0-1 over the fate pairs, so the three scales are
    comparable); the consensus similarity is their mean; tree: average linkage on 1 - consensus.
    support of a branch = number of the three method trees (average linkage, step 7) with the same group of fates.
+   check without PAGA: the same consensus from CARTA and CoSpar only (the two clonal methods); column without_paga
+   of consensus_clades.csv = 1 if the branch is also in that tree.
 2. transition graph between populations, from the candidate edges (step 6) and the consensus tree
    fates of a population: for a population with clonal data (>= edges.min_d3_clones of its first-timepoint clones
    seen later), the fates reached by >= edges.clonal_support of those clones (potency.csv); otherwise its own fate
@@ -21,7 +23,8 @@ usage: python steps/08_consensus.py config.yaml
                                                    first timepoint): the clones could have shown it, so it is left out
    left out: no support, mature-mature, and paga only / no clonal data edges that are not tree-consistent
    every population must be reachable from the first one (checked).
-writes work/support/: consensus_similarity.csv, consensus_clades.csv, population_levels.csv,
+writes work/support/: consensus_similarity.csv, consensus_similarity_without_paga.csv, consensus_clades.csv,
+  population_levels.csv,
   transition_edges.csv (every candidate with the decision and the reason), transition_graph.csv (source x target,
   1 = edge; the CLADES graph table format), consensus_tree.pdf (consensus tree + transition graph on the PAGA layout),
   transition_tree.pdf (the transition graph as a hierarchy tree)
@@ -85,6 +88,9 @@ for m, s in methods.items():
 cons = pd.DataFrame(np.mean(list(ranked.values()), axis=0), index=fates, columns=fates)
 np.fill_diagonal(cons.values, 1)
 cons.round(3).to_csv(out / 'consensus_similarity.csv')
+cons_np = pd.DataFrame(np.mean([ranked['carta'], ranked['cospar']], axis=0), index=fates, columns=fates)
+np.fill_diagonal(cons_np.values, 1)
+cons_np.round(3).to_csv(out / 'consensus_similarity_without_paga.csv')
 
 z = tree_of(cons.values.copy())
 method_clades = {m: set(clades(tree_of(s.values.copy()))) for m, s in methods.items()}
@@ -92,6 +98,9 @@ cl = sorted(clades(z), key=len)
 cl_tab = pd.DataFrame([{'fates': '+'.join(short.get(f, f) for f in fates if f in c), 'n_fates': len(c),
                         **{m: int(c in method_clades[m]) for m in methods},
                         'support': sum(c in method_clades[m] for m in methods)} for c in cl])
+clades_np = set(clades(tree_of(cons_np.values.copy())))
+cl_tab['without_paga'] = [int(c in clades_np) for c in cl]
+same_np = clades_np == set(cl)
 cl_tab.to_csv(out / 'consensus_clades.csv', index=False)
 
 # population levels
@@ -163,7 +172,8 @@ for i, (a, b, h, _) in enumerate(z):
     ax.text(h, node_y[n + i] + 1.5, f'{sum(members[n + i] in method_clades[m] for m in methods)}/3', fontsize=7,
             ha='center', color='tab:red')
 ax.set_xlabel('1 - consensus similarity')
-ax.set_title('consensus fate tree\n(red: branch found by n of CARTA, CoSpar, PAGA)', fontsize=9)
+ax.set_title('consensus fate tree\n(red: branch found by n of CARTA, CoSpar, PAGA)\n'
+             f'without PAGA (CARTA + CoSpar): {"same branches" if same_np else "different branches"}', fontsize=9)
 ax.spines[['top', 'right', 'left']].set_visible(False)
 
 ax = fig.add_axes([0.32, 0.05, 0.66, 0.88])
@@ -195,7 +205,8 @@ hierarchy_plot.draw(kept, pops[0], cfg.get('hierarchy_order', pops), cfg.get('ab
 
 pd.set_option('display.width', 250)
 print(cons.round(2).to_string(), '\n')
-print(cl_tab.to_string(index=False), '\n')
+print(cl_tab.to_string(index=False))
+print(f'consensus tree without PAGA: {"same branches" if same_np else "different branches"}\n')
 print(levels.drop(columns='_level').to_string(), '\n')
 print(edges[['source', 'target', 'status', 'clonal_share', 'paga', 'keep', 'reason']].to_string(index=False))
 print(f'\ntransition graph: {int(g.values.sum())} edges; not reached from {pops[0]}: {unreached or "none"}')
