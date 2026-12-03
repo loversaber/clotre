@@ -1,7 +1,9 @@
 # clotre
 
-clotre builds a cell differentiation tree from a clonal (lineage tracing) single-cell dataset, such as LARRY
-barcoding. It is a pipeline around three published methods; it adds no new method of its own:
+**clo**ne to **tre**e: clotre goes from clones to a cell differentiation tree. In a clonal (lineage tracing)
+single-cell dataset, such as LARRY barcoding, the cells of one clone come from the same starting cell, so the cell
+types that share clones show how the cells differentiate. clotre turns this into a tree of the cell types. It is a
+pipeline around three published methods; it adds no new method of its own:
 
 - **CARTA**: progenitor types and their tree, from which fates the clones share (clonal);
 - **PAGA**: which cell populations are connected in gene expression (no barcodes);
